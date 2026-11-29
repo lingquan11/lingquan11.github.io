@@ -166,9 +166,9 @@ $$T_{D,\text{pred}} = 100 \times 1.10 \times 1.08 = 118.8\text{ }\mu\text{s}$$
 ## 6. 参考来源
 
 * **实验仓库与Day8文档**：[github.com/lingquan11/cpp-matmul-performance](https://github.com/lingquan11/cpp-matmul-performance)
-  * 主线学习笔记：`journey/notes/07-cpu-performance-diagnosis.md`
-  * 验收记录与边界：`journey/archive/notes/day08-record.md`
-  * 可见对话记录：`journey/archive/notes/day08-dialogue-record.md`
-  * 方法学习报告：`journey/archive/experiments/reports/day08-performance-analysis.md`
-  * 材料完整性核对：`journey/archive/notes/supplements/day08-completeness-check.md`
+  * 主线学习笔记：[`journey/notes/07-cpu-performance-diagnosis.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/notes/07-cpu-performance-diagnosis.md)
+  * 验收记录与边界：[`journey/archive/notes/day08-record.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/notes/day08-record.md)
+  * 可见对话记录：[`journey/archive/notes/day08-dialogue-record.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/notes/day08-dialogue-record.md)
+  * 方法学习报告：[`journey/archive/experiments/reports/day08-performance-analysis.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/experiments/reports/day08-performance-analysis.md)
+  * 材料完整性核对：[`journey/archive/notes/supplements/day08-completeness-check.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/notes/supplements/day08-completeness-check.md)
 

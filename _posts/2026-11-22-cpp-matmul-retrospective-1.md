@@ -110,4 +110,4 @@ int j_end = std::min(jj + block_size, n);
 
 ## 6. 参考来源
 
-* 实验仓库与原始CSV数据：[github.com/lingquan11/cpp-matmul-performance](https://github.com/lingquan11/cpp-matmul-performance)（含`src/day05-ijk-ikj-benchmark.cpp`、`notes/day05-record.md`、`notes/day07-record.md`及`experiments/`下原始CSV）。
+* 实验仓库与原始CSV数据：[github.com/lingquan11/cpp-matmul-performance](https://github.com/lingquan11/cpp-matmul-performance)（含[`results/src/loop-order.cpp`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/results/src/loop-order.cpp)（与原`src/day05-ijk-ikj-benchmark.cpp`同一份代码）、[`journey/archive/notes/day05-record.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/notes/day05-record.md)、[`journey/archive/notes/day07-record.md`](https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/journey/archive/notes/day07-record.md)及[`results/experiments/`](https://github.com/lingquan11/cpp-matmul-performance/tree/archive-2026-11-23/results/experiments)下原始CSV）。
