@@ -18,6 +18,9 @@
 
 ## 日志
 
+### 2026-12-11 · Muse · 修复首页分页越界空链接（PR #18）
+- PR #17 合并后 Build and Deploy 运行 #45 的 htmlproofer 报 8 处空 href（index 2 处、page2 6 处），根因是 _layouts/home.html 用含英文镜像的分页总数去索引按 lang 过滤后的中文文章数组、越界取到 nil 渲染出空卡片；本 PR 只改该文件一处，把切片终点钳制到过滤后数组的真实末尾。本地无 Ruby 未跑生产构建，待仓主合并后以 CI 结果为准。
+
 ### 2026-12-11 · Muse · 双语改造已提 PR（PR #17）
 - 上条分支 feat/bilingual-site 已在宿主机以 lingquan-lab 身份落位并推送，PR #17 已提交（base=main，28 文件 +1510/-11，commit 611658c），待仓主合并。
 

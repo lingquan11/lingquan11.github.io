@@ -44,9 +44,22 @@ layout: default
 
   {% assign normal_end = normal_start | plus: normal_size | minus: 1 %}
 
-  {% for i in (normal_start..normal_end) %}
-    {% assign posts = posts | push: all_normal[i] %}
-  {% endfor %}
+  {% comment %}
+    本站修复（双语改造后）：normal_size 来自 paginator.posts，jekyll-paginate 按全部文章
+    （含英文版）分页，与上面按 lang 过滤后的 all_normal 数量对不上，索引会越界，
+    push 进 nil 后渲染出 href 为空的卡片（htmlproofer 报 'a' tag is missing a reference）。
+    这里把 normal_end 钳制到 all_normal 的真实末尾，范围为空时不进循环。
+  {% endcomment %}
+  {% assign normal_last = all_normal.size | minus: 1 %}
+  {% if normal_end > normal_last %}
+    {% assign normal_end = normal_last %}
+  {% endif %}
+
+  {% if normal_start <= normal_end %}
+    {% for i in (normal_start..normal_end) %}
+      {% assign posts = posts | push: all_normal[i] %}
+    {% endfor %}
+  {% endif %}
 {% endif %}
 
 {% comment %} 本站改动 1/2：第一页在文章列表上方插入开场区 {% endcomment %}
