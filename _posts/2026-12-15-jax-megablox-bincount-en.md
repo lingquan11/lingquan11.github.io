@@ -1,6 +1,7 @@
 ---
 layout: post
-title: "JAX #43471 Retrospective: float32 Histogram Rounding Skipped Rows When Counting Integer Tile IDs"
+title: "Counting integers in float32, and getting it wrong"
+description: "Megablox scheduling counted integer tile ids with a float32 histogram. At a few thousand tiles the bin boundary rounded onto the integer itself, a shared tile was undercounted, and whole rows were silently skipped. The fix is the integer primitive bincount."
 date: 2026-12-15 10:30:00 +0800
 categories: Project Records
 tags: [开源]
@@ -8,67 +9,35 @@ lang: en
 permalink: /en/2026/12/15/jax-megablox-bincount/
 ---
 
-On 2026-12-15, my PR #43471 to jax-ml/jax was merged, fixing Issue #43465. The production diff is a single expression, replacing a float32 `jnp.histogram` call with `jnp.bincount`.
+The production change is one line: a float32 jnp.histogram becomes jnp.bincount. The bug is the instructive part. Small inputs hide it completely. At a few thousand tiles, floating-point bin-boundary rounding pushes a discrete integer id into the neighboring bin, and the underlying matmul silently skips whole rows of data. No exception, no shape error.
 
-At small tile counts nothing fails. Once the tile count reaches the thousands, float32 bin edges round onto exact integers, pushing discrete tile IDs into the next bin and causing the grouped matmul to silently skip rows.
+The fix merged into jax-ml/jax as PR #43471, closing Issue #43465.
 
-PR: [jax-ml/jax #43471](https://github.com/jax-ml/jax/pull/43471), 1 commit, 2 files, +46/-8 lines.
+## Problem
 
----
+Pallas Megablox grouped matmul first builds a schedule: the input is cut into tiles_m tiles, and group boundaries need not align with tile boundaries. Every tile is visited at least once by default. If a group starts inside a tile rather than at its first row, that tile is shared by two groups and needs one extra visit.
 
-## 1. The problem
+At large tiles_m, a shared tile near the end was undercounted by one. That group had no schedule entry for its starting tile, and every row it owned inside the tile was silently skipped. On CPU with tiles_m of 6000, 7000, and 10000, the missed visit reproduced 100% of the time.
 
-Megablox grouped matmul (`jax/experimental/pallas/ops/tpu/megablox/gmm.py`) builds its tile schedule in `make_group_metadata`. Each of the `tiles_m` tiles is visited at least once, and whenever a non-empty group starts mid-tile, that shared tile needs an extra visit.
+## Root cause
 
-For large `tiles_m`, a shared tile near the end of the range was undercounted by one. Because the schedule omitted that group's visit to its starting tile, its rows inside that tile were silently skipped in `gmm` and `tgmm`. I reproduced this on CPU at `tiles_m` = 6000, 7000, and 10000.
+The extra visits were counted with a float32 histogram. With bins=tiles_m and range=(0, tiles_m-1), an interval of length tiles_m-1 is split into tiles_m bins, so each bin is 1 minus 1/tiles_m wide, not 1. Near the end, a bin's right boundary sits only 1/tiles_m from the integer id.
 
----
+At tiles_m=6000 that offset is 1/6000, smaller than half a float32 ULP at that magnitude, so the right boundary rounds onto the integer itself. Under the left-closed, right-open rule the id is no longer strictly below the boundary, the current bin rejects it, and it lands in the next bin. The shared tile loses one visit, the last tile gains one. Which way the boundary rounds also implicitly depends on how the compiler generates floating-point code, adding compile fragility to discrete scheduling.
 
-## 2. Why the count went wrong
+## Fix
 
-The old code counted discrete integer tile IDs with `jnp.histogram(partial_tile_ids, bins=tiles_m, range=(0, tiles_m - 1))`. Splitting an interval of length `tiles_m - 1` into `tiles_m` equal bins produces a theoretical bin width of $1 - 1/\mathrm{tiles}_m$. For bin $k = \mathrm{tiles}_m - 2$, the exact right edge is $k + 1/\mathrm{tiles}_m$, only $1/\mathrm{tiles}_m$ above the integer $k$. At all three reproduced sizes, that offset is smaller than half a float32 ULP, so round-to-nearest collapses the right edge onto $k$ itself.
+The input was always non-negative integers, so the thorough fix is not more floating-point precision but the integer-domain primitive bincount: the integer value itself is the bucket index, with no float conversion or boundary comparison, and no drift at any tiles_m. The sentinel value tiles_m is dropped by the length bound, exactly equivalent to the original range filtering, so the upstream mask stays untouched. A comment guards against regression; no unrelated refactoring mixed in.
 
-Because histogram bins (except the last) are half-open `[left, right)`, integer ID $k$ fails `k < right_edge` and lands in bin `tiles_m - 1` instead. The shared tile loses a visit while the last tile gains a spurious one.
+## Verification
 
-| tiles_m | k | float32 interval | 1 ULP | 0.5 ULP | 1/tiles_m | rounded right edge |
-|---|---|---|---|---|---|---|
-| 6000 | 5998 | [4096, 8192) | 1/2048 | 1/4096 | 1/6000 | 5998.0 |
-| 7000 | 6998 | [4096, 8192) | 1/2048 | 1/4096 | 1/7000 | 6998.0 |
-| 10000 | 9998 | [8192, 16384) | 1/1024 | 1/2048 | 1/10000 | 9998.0 |
+The existing tests need a TPU and skip without one, which is part of why the bug survived. But the schedule is just tensor arithmetic and runs on CPU. The new CPU test parameterizes 6000, 7000, and 10000 with three assertions: the missed tile appears in the schedule set, total steps are conserved, and the global tile multiset equals all ids plus one extra shared tile. Total steps alone cannot catch the shift, since minus one and plus one cancel. Together the three lock the contract.
 
----
+All three sizes failed before the fix and passed after, on local CPU. TPU kernel tests were not run, stated plainly. AI assistance was disclosed in the PR and checked by me.
 
-## 3. The fix
+## Conclusion
 
-```diff
--  tile_visits = (
--      jnp.histogram(partial_tile_ids, bins=tiles_m, range=(0, tiles_m - 1))[0]
--      + 1
--  )
-+  tile_visits = jnp.bincount(partial_tile_ids, length=tiles_m) + 1
-```
+Match the type domain to the problem domain: never count discrete integer ids with a floating-point interval operator; bounded non-negative integer counting belongs to bincount. When swapping primitives, verify sentinel paths for equivalence, not just normal inputs. Split scheduling logic into CPU unit tests so extreme sizes are covered without a TPU. Regression tests should lock global invariants, not only the point that broke.
 
-Counting directly in integers removes float conversion and bin-edge comparisons altogether. The `length=tiles_m` bound drops the sentinel ID `tiles_m`, matching the old `range=(0, tiles_m - 1)` filter.
-
----
-
-## 4. Verification
-
-I added a CPU-runnable `MakeGroupMetadataTest` parameterized over 6000, 7000, and 10000. It checks three invariants: the group starting mid-tile visits that shared tile, the total scheduled step count equals `tiles_m + 1`, and the global tile multiset matches `0..tiles_m - 1` plus one extra visit on the shared tile.
-
-All three sizes failed before the fix and passed after it. I did not run the TPU kernel tests and noted that in the PR, along with disclosing AI assistance per JAX policy.
-
----
-
-## 5. What I take from this
-
-Discrete integer IDs should never be counted with a floating-point interval primitive; bounded non-negative integers belong in `bincount`. When swapping primitives, sentinel filtering needs an explicit equivalence check alongside normal inputs. Keeping control-plane scheduling tests runnable on CPU made it possible to test `tiles_m = 10000` without a TPU, and checking the full multiset locked down global invariants rather than a single point assertion (where -1 and +1 cancel out in the total count). What was tested and what was skipped belong in the PR description side by side.
-
-Review was quick: zero comments, approval from jakevdp ("Looks great, thanks!") about two hours after submission, and copybara-service[bot] merged it shortly after.
-
----
-
-## 6. References
-
-- PR: https://github.com/jax-ml/jax/pull/43471
-- Issue: https://github.com/jax-ml/jax/issues/43465
+PR: https://github.com/jax-ml/jax/pull/43471
+Issue: https://github.com/jax-ml/jax/issues/43465
