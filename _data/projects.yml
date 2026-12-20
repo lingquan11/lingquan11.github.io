@@ -23,9 +23,6 @@
     - { text: "GitHub：cpp-matmul-performance", url: "https://github.com/lingquan11/cpp-matmul-performance" }
     - { text: 实验台：循环顺序, url: /lab/loop-order/ }
     - { text: 项目起点, url: /2026/10/22/cpp-matmul-start/ }
-    - { text: 复盘（上）, url: /2026/11/22/cpp-matmul-retrospective-1/ }
-    - { text: 复盘（中）, url: /2026/11/24/cpp-matmul-retrospective-2/ }
-    - { text: 复盘（下）, url: /2026/12/10/cpp-matmul-retrospective-3/ }
 
 - id: cuda-sgemm  # 卡片锚点 #p-cuda-sgemm，版图总览（_data/floorplan.yml）按它引用
   title: CUDA SGEMM阶梯优化

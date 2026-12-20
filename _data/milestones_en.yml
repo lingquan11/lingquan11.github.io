@@ -13,14 +13,5 @@
 - date: 2026-11-22
   text: Completed open-source ASIC backend flow for the 2×2 systolic array (GDS generated, DRC/LVS clean)
   url: /en/2026/11/22/systolic2x2-asic-backend/
-- date: 2026-11-22
-  text: "Matrix Multiplication Retrospective (1): 9.38× speedup from loop order alone"
-  url: /en/2026/11/22/cpp-matmul-retrospective-1/
-- date: 2026-11-24
-  text: "Matrix Multiplication Retrospective (2): from wall-clock timing to bottleneck diagnosis"
-  url: /en/2026/11/24/cpp-matmul-retrospective-2/
-- date: 2026-12-09
-  text: "Matrix multiplication SIMD wrap-up: hand-written AVX2 reached 1.12–1.20×, slower than compiler auto-vectorization (PR #45 merged)"
-  url: /en/2026/12/10/cpp-matmul-retrospective-3/
 - date: 2026-12-09
   text: "Started CUDA SGEMM: initial CUDA validation passed at two sizes and SGEMM harness set up"

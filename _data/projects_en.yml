@@ -15,9 +15,6 @@
     - { text: "GitHub: cpp-matmul-performance", url: "https://github.com/lingquan11/cpp-matmul-performance" }
     - { text: "Lab: loop order (Chinese)", url: /lab/loop-order/ }
     - { text: Project kickoff, url: /en/2026/10/22/cpp-matmul-start/ }
-    - { text: Retrospective (1), url: /en/2026/11/22/cpp-matmul-retrospective-1/ }
-    - { text: Retrospective (2), url: /en/2026/11/24/cpp-matmul-retrospective-2/ }
-    - { text: Retrospective (3), url: /en/2026/12/10/cpp-matmul-retrospective-3/ }
 
 - id: cuda-sgemm
   title: Step-by-Step CUDA SGEMM Optimization

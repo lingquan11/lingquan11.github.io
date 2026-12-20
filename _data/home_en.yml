@@ -7,21 +7,6 @@ title: Record what I learn, show what I build
 subtitle: "Working on C++ performance engineering on the software side, after walking through digital IC front-end design and FPGA bring-up on the hardware side. I write only about work I've actually run, and report the hardware, problem size, and method behind every number."
 
 stats:
-  - value: "8.45×"
-    label: 128×128 matmul speedup from changing loop order alone (5 runs per size)
-    url: /en/2026/11/22/cpp-matmul-retrospective-1/
-    source: "Retrospective (1), About page"
-    spec:
-      - { k: Comparison, v: "ijk vs. ikj in the same binary and benchmark run, n = 128" }
-      - { k: Machine, v: "Windows · Intel Core Ultra 7 255HX · Visual Studio 2026 18.11.1 (IDE) · Release/x64 (exact MSVC toolset version not recorded at the time)" }
-      - { k: Timing, v: "Covers C zeroing + multiplication only; matrix initialization and result verification run outside the timed region" }
-      - { k: Runs, v: "Median of 5 runs per variant, alternating odd/even execution order to avoid run-order bias" }
-      - { k: Result, v: "ijk 1.375541 ms ÷ ikj 0.162732 ms = 8.45×; 6.85× at n = 64 and 9.38× at n = 256 in the same run set" }
-      - { k: Correctness, v: "Every run passed three checks (C[0][0], checksum, and element-wise comparison): 30/30 PASS" }
-      - { k: Scope, v: "Applies only to this implementation, this machine, and n = 64–256; wall-clock time alone cannot prove how cache hit rates changed" }
-    refs:
-      - { text: "Retrospective (1), Table 1", url: /en/2026/11/22/cpp-matmul-retrospective-1/ }
-      - { text: Raw CSV, url: "https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/results/experiments/01-loop-order/data/loop-order.csv" }
   - value: "1859"
     label: Synthesized cells in the 1×4 systolic array, with 0 latches, 0 combinational loops, and 0 warnings
     url: /en/2026/11/08/systolic-mac-1x4/

@@ -16,14 +16,5 @@
 - date: 2026-11-22
   text: 2×2 脉动阵列 ASIC 后端全流程实录（GDS、DRC/LVS 跑通）
   url: /2026/11/22/systolic2x2-asic-backend/
-- date: 2026-11-22
-  text: 矩阵乘法复盘（上）：只换循环顺序快 9.38 倍
-  url: /2026/11/22/cpp-matmul-retrospective-1/
-- date: 2026-11-24
-  text: 矩阵乘法复盘（中）：从计时到诊断
-  url: /2026/11/24/cpp-matmul-retrospective-2/
-- date: 2026-12-09
-  text: 矩阵乘法 SIMD 收尾：手写 AVX2 实测 1.12–1.20 倍，慢于编译器自动向量化（PR #45 已合并）
-  url: /2026/12/10/cpp-matmul-retrospective-3/
 - date: 2026-12-09
   text: CUDA SGEMM 起步：第一个 CUDA 程序两规模通过，SGEMM 工程骨架建成

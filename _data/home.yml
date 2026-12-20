@@ -9,21 +9,6 @@ title: 记录所学，展示所做  # 仓主 2026-11-27 定稿，替换原来的
 subtitle: 软件侧做 C++ 性能工程，硬件侧走完数字 IC 前端与 FPGA 上板。只写真做过的，数字标明机器、尺寸和测法。
 
 stats:
-  - value: "8.45×"
-    label: 只换循环顺序，128 阶矩阵乘法加速（各尺寸跑 5 次）
-    url: /2026/11/22/cpp-matmul-retrospective-1/
-    source: 《矩阵乘法复盘（上）》、关于页
-    spec:
-      - { k: 比较, v: "同一程序、同一轮样本里的 ijk 与 ikj，n = 128" }
-      - { k: 机器, v: "Windows · Intel Core Ultra 7 255HX · Visual Studio 2026 18.11.1（IDE）· Release/x64；MSVC 工具集版本当时未记录" }
-      - { k: 计时, v: "只包 C 清零 + 乘法；矩阵初始化和结果校验在计时外" }
-      - { k: 次数, v: "每种写法 5 次取中位数，样本按奇偶交替先后顺序，防运行顺序带来偏差" }
-      - { k: 结果, v: "ijk 1.375541 ms ÷ ikj 0.162732 ms = 8.45×；同组 64 阶 6.85×、256 阶 9.38×" }
-      - { k: 正确性, v: "每条记录过 C[0][0]、校验和、逐元素比对三道检查，30 条全部 PASS" }
-      - { k: 边界, v: "只对当前实现、这台机器、64–256 阶成立；总耗时不能直接证明缓存命中变化" }
-    refs:
-      - { text: 《矩阵乘法复盘（上）》表1, url: /2026/11/22/cpp-matmul-retrospective-1/ }
-      - { text: 原始 CSV, url: "https://github.com/lingquan11/cpp-matmul-performance/blob/archive-2026-11-23/results/experiments/01-loop-order/data/loop-order.csv" }
   - value: "1859"
     label: 1×4 脉动阵列综合出的单元数，无锁存器、无组合环、无警告
     url: /2026/11/08/systolic-mac-1x4/

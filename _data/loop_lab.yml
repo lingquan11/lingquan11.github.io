@@ -4,7 +4,6 @@
 # source 指向归档 tag archive-2026-11-23（与 main 上的 CSV 逐字节相同），不随 main 改名失效（沿用 #11 的约定）。
 machine: Windows · Intel Core Ultra 7 255HX · Visual Studio 2026 · Release/x64
 timing: 计时只包 C 清零 + 乘法，每个配置 5 次取中位数
-post: /2026/11/22/cpp-matmul-retrospective-1/
 
 loop_order:
   title: 循环顺序
