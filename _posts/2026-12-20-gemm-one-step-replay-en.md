@@ -1,11 +1,13 @@
 ---
 title: "Chasing a 10.95% False Positive: Is One-Step Replay Enough for GEMM Autotuning?"
-date: 2026-12-20T12:00:00+08:00
-draft: false
-categories: ["AI Infra", "GPU Benchmarking"]
-tags: ["CUDA", "PTX", "GEMM", "Autotuning", "L2 Cache"]
+date: 2026-12-20 12:00:00 +0800
+layout: post
+categories: [Engineering, Performance]
+tags: [cuda, gemm, autotuning, l2-cache]
 description: "A negative-result postmortem. Stage 2 showed 10.95% noise-deducted selection regret; an equal-length control reduced it to zero, and the late-stage probe missed its own admission gate, so the conclusion covers only the tested shapes and candidates."
 math: true
+lang: en
+permalink: /en/2026/12/20/gemm-one-step-replay/
 ---
 
 Between the early hours of December 19 and the morning of December 20, 2026, I ran a GEMM autotuning pre-experiment on a local RTX 5060. Wall-clock time was about 35 hours, most of it waiting, host sleep, and debugging; actual GPU compute was minutes. I stopped the line, not because one-step replay is proven sufficient in general, but because two things stacked up: the effect that looked real in Stage 2 disappeared under an equal-length control for the shapes and candidates I tested, and the late-stage measurement probe missed the admission gate I had set for it, leaving the mechanism undecidable.
