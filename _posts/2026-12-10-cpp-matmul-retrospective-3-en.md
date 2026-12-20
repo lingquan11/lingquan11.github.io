@@ -3,7 +3,7 @@ layout: post
 title: "Matrix Multiplication Retrospective (3): From Measurement Methodology to AVX2 Assembly Analysis"
 description: "Loop order, blocking, compiler flags, and SIMD, changed one at a time on one machine. ikj is 6.85 to 9.38 times faster, blocking hurts at small sizes, and hand-written AVX2 loses to auto-vectorization."
 date: 2026-12-10 11:05:00 +0800
-categories: Project Records
+categories: 项目实录
 tags: [C++, 矩阵乘法, 性能优化]
 lang: en
 permalink: /en/2026/12/10/cpp-matmul-retrospective-3/
@@ -13,7 +13,7 @@ Integer matrix multiplication, one variable at a time: loop order, then blocking
 
 All numbers come from one machine: Windows, Intel Core Ultra 7 255HX, MSVC 19.51, L2 of 3 to 4MB, L3 of 30MB, 64-byte cache lines. Another machine may differ. Code is in the cpp-matmul-performance repository.
 
-## Method
+## Problem
 
 Two things come before speed: the changed version must match the baseline element by element, and the time difference must come from the change itself, not measurement error or the compiler deleting unused work.
 
@@ -65,16 +65,17 @@ Hand AVX2 beats default optimization by only 1.12 to 1.20 times, nowhere near 8.
 
 My pre-measurement predictions were 2.0 to 3.5x at n=512, 1.5 to 2.5x at n=1024, and 1.1 to 1.6x at n=2048. The first two were too high, the third hit. The assembly explains the miss.
 
-## Assembly
+## Assembly evidence
 
 At default optimization the compiler inserts a runtime pointer-overlap check, then runs a 128-bit SSE main loop unrolled 4 ways, 16 ints per iteration. With the AVX2 flag it is 256-bit unrolled 4 ways, 32 ints per iteration, with memory operands fused into the multiply and add.
 
 Three things line up. The baseline was never scalar: default optimization already auto-vectorizes, so the width advantage of 256-bit over it caps at 2x, not 8x. The hand version has no unrolling, handles 8 ints per iteration, and always does two loads and one store, so it loses on load-store port pressure. At n=2048 the three matrices total 48MB against 30MB of L3, nothing is blocked, every row of C rescans all of B, and all three versions fall to 8 to 11 GOPS on memory bandwidth, where vector width stops mattering.
 
-## Conclusion
 
 Loop order was the valuable change: ikj turns strided access into contiguous access, gains 6.85 to 9.38 times, and makes auto-vectorization easier. Blocking below L2 size is pure overhead. Hand AVX2 without unrolling, register micro-kernels, and cache blocking cannot approach its theoretical width and loses to the compiler.
 
 Boundaries: only wall-clock time and GOPS were collected, no hardware counters, so the cache-capacity and bandwidth explanations are inference from specs and working-set sizes. Samples at n=2048 spread widely; the median contained the extremes, but system and thermal noise remain.
 
 The core kernels, overflow derivation, correctness tests, pre-measurement predictions, and assembly analysis are mine; the timing harness and plotting scripts were AI-assisted. Next is CUDA SGEMM, carrying the locality, blocking, and vectorization logic validated on CPU into shared-memory tiling and float4 vectorization on GPU.
+
+Repository: https://github.com/lingquan11/cpp-matmul-performance
