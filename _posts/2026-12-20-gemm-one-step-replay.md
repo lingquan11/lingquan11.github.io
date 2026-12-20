@@ -1,8 +1,8 @@
 ---
 title: "一次10.95%伪阳性的排查：GEMM调优里的一步重放够不够"
-date: 2026-12-20T12:00:00+08:00
-draft: false
-categories: ["AI Infra", "GPU Benchmarking"]
+date: 2026-12-20 12:00:00 +0800
+layout: post
+categories: [项目实录, 性能优化]
 tags: ["CUDA", "PTX", "GEMM", "Autotuning", "L2 Cache"]
 description: "一轮GEMM自动调优预实验的负结果复盘。Stage 2测出10.95%的扣噪选择遗憾，等长对照后归零；探针在后期未过自设门槛，结论只适用于所测形状与候选集。"
 math: true
