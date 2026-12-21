@@ -429,9 +429,6 @@
       srcEl.appendChild(document.createTextNode('条是 5 次的中位数，点是每一次。来源：' + ds.day + ' '));
       var a1 = make('a', null, srcEl, '原始 CSV');
       a1.href = ds.source;
-      srcEl.appendChild(document.createTextNode(' · '));
-      var a2 = make('a', null, srcEl, '《矩阵乘法复盘（上）》' + (state.mode === 'blocked' ? '表2、表3' : '表1'));
-      a2.href = data.post;
     }
 
     function stopRace() {
